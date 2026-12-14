@@ -22,3 +22,48 @@ services:
     command: redis-server --replicaof redis-primary 6379
     depends_on:
       - redis-primary
+
+  sentinel-1:
+    image: redis:7-alpine
+    container_name: sentinel-1
+    ports:
+      - "127.0.0.1:26379:26379"
+    volumes:
+      - ./sentinel.conf:/etc/redis/sentinel.conf:ro
+    command: >
+      sh -c "cp /etc/redis/sentinel.conf /data/sentinel.conf &&
+             redis-sentinel /data/sentinel.conf"
+    depends_on:
+      - redis-primary
+      - redis-replica-1
+      - redis-replica-2
+
+  sentinel-2:
+    image: redis:7-alpine
+    container_name: sentinel-2
+    ports:
+      - "127.0.0.1:26380:26379"
+    volumes:
+      - ./sentinel.conf:/etc/redis/sentinel.conf:ro
+    command: >
+      sh -c "cp /etc/redis/sentinel.conf /data/sentinel.conf &&
+             redis-sentinel /data/sentinel.conf"
+    depends_on:
+      - redis-primary
+      - redis-replica-1
+      - redis-replica-2
+
+  sentinel-3:
+    image: redis:7-alpine
+    container_name: sentinel-3
+    ports:
+      - "127.0.0.1:26381:26379"
+    volumes:
+      - ./sentinel.conf:/etc/redis/sentinel.conf:ro
+    command: >
+      sh -c "cp /etc/redis/sentinel.conf /data/sentinel.conf &&
+             redis-sentinel /data/sentinel.conf"
+    depends_on:
+      - redis-primary
+      - redis-replica-1
+      - redis-replica-2
